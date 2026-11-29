@@ -37,6 +37,8 @@ pub const TABLE: &[(&str, Class)] = &[
     ("prc", Class::Standalone(0)),
     // Writes the AI apps' MCP settings (Help ▸ Connect to AI apps); no workspace dependencies.
     ("ai-connect", Class::Standalone(0)),
+    // وكيل's model loop and keys (the AI Agent pane); no workspace dependencies.
+    ("agent", Class::Standalone(0)),
     // L1 object layer
     ("cos", Class::Standalone(1)),
     // L2 core model
@@ -109,6 +111,8 @@ pub const SIDEWAYS: &[(&str, &str)] = &[
     ("ui-egui", "ui-common"),
     ("ui-egui", "platform"),
     ("automation", "platform"),
+    // The AI Agent pane (وكيل) runs the automation tools on the window's own document.
+    ("ui-egui", "automation"),
 ];
 
 /// External crates that constitute a UI toolkit / windowing dependency (prefix match with `*`).

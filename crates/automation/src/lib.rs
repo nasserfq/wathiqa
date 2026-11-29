@@ -164,6 +164,17 @@ impl Automation {
         &self.session
     }
 
+    /// Run the tools on documents already open in `session` (the app's own, for its AI agent pane):
+    /// take it back with [`into_session`](Self::into_session) after the calls.
+    pub fn from_session(session: Session) -> Self {
+        Self { session, ..Self::new() }
+    }
+
+    /// The session the tools ran on, with every change they made.
+    pub fn into_session(self) -> Session {
+        self.session
+    }
+
     /// Save `bytes` that a caller writes on the session's behalf, such as `pdfcraft-cli run`
     /// saving a rendered page. With a root, it is confined like a tool's own output (a relative
     /// path resolves inside it). Written atomically either way (#2166), except to something

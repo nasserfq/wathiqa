@@ -48,6 +48,11 @@ macro_rules! tl_ctx {
     };
 }
 mod ai_connect_ui;
+#[cfg(not(target_arch = "wasm32"))]
+use pdfcraft_agent as agent;
+mod agent_host;
+mod agent_markdown;
+mod agent_ui;
 pub mod canvas;
 mod chrome;
 mod image_engine;
@@ -369,6 +374,8 @@ pub struct PdfCraftApp {
     pub(crate) updates: updates::Updates,
     /// Help ▸ Connect to AI apps: the AI apps found and the last action's result.
     pub(crate) connect_ai: ai_connect_ui::Runtime,
+    /// وكيل, the AI Agent pane.
+    pub(crate) agent: agent_ui::Runtime,
     /// Lists the Print dialog's printers in the background (the desktop app sets it; see
     /// [`PrinterSource`]).
     pub printer_source: Option<PrinterSource>,
