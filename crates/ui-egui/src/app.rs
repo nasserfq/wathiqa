@@ -117,6 +117,7 @@ impl PdfCraftApp {
             dialog: None,
             updates: updates::Updates::default(),
             connect_ai: Default::default(),
+            agent: Default::default(),
             printer_source: None,
             options_source: None,
             print_tasks: print_ui::PrintTasks::default(),
@@ -565,6 +566,7 @@ impl eframe::App for PdfCraftApp {
             control.tick(ctx, self);
             self.control = Some(control);
         }
+        crate::agent_ui::drain(self, ctx);
         self.guard_quit(ctx);
         // macOS: quit through `terminate:` instead of dropping the window (Touch Bar crash, #1136).
         #[cfg(target_os = "macos")]
@@ -702,6 +704,7 @@ impl eframe::App for PdfCraftApp {
             self.all_tools_full = false;
         }
         side_panels::show(self, ui);
+        crate::agent_host::panel(self, ui);
         let t = theme::Tokens::get(&ctx);
         egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.pasteboard)).show(ui, |ui| {
             if self.mode == Mode::AllTools && self.all_tools_full {

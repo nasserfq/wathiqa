@@ -10523,3 +10523,36 @@ fn imported_bookmarks_undo_in_one_step() {
     assert!(err.to_string().contains("no bookmark"), "{err}");
     assert!(s.get(id).unwrap().info.outline.is_empty());
 }
+
+/// An AI agent's turn (several edits) becomes one Undo step that takes all of them back, and
+/// the steps before it stay their own.
+#[test]
+fn squash_undo_since_makes_one_step() {
+    let (mut s, id) = session_with(3);
+    s.apply(id, Edit::MovePages { pages: vec![2], to: 0 }).unwrap();
+    let after_move = page_texts(&s, id);
+    let mark = s.undo_mark(id).unwrap();
+    s.apply(id, Edit::RotatePages { pages: vec![0], degrees: 90 }).unwrap();
+    s.apply(id, Edit::InsertBlankPage { at: 0, width: 612.0, height: 792.0 }).unwrap();
+    s.squash_undo_since(&mark);
+    assert_eq!(s.get(id).unwrap().can_undo(), Some("Insert blank page"), "named as its last step");
+    s.undo(id).unwrap();
+    assert_eq!(s.get(id).unwrap().info.pages.len(), 3);
+    assert_eq!(s.get(id).unwrap().info.pages[0].rotation, 0, "one Undo takes back the whole turn");
+    assert_eq!(page_texts(&s, id), after_move);
+    assert_eq!(s.undo(id).unwrap().as_str(), "Move page");
+}
+
+/// A turn that changed nothing, or whose state was undone, leaves the history alone.
+#[test]
+fn squash_undo_since_without_its_state_is_a_no_op() {
+    let (mut s, id) = session_with(2);
+    s.apply(id, Edit::RotatePages { pages: vec![0], degrees: 90 }).unwrap();
+    let mark = s.undo_mark(id).unwrap();
+    s.squash_undo_since(&mark);
+    assert_eq!(s.get(id).unwrap().can_undo(), Some("Rotate page"));
+    s.undo(id).unwrap();
+    s.apply(id, Edit::InsertBlankPage { at: 0, width: 612.0, height: 792.0 }).unwrap();
+    s.squash_undo_since(&mark);
+    assert_eq!(s.get(id).unwrap().can_undo(), Some("Insert blank page"));
+}

@@ -55,6 +55,9 @@ skrifa = "0.44"
 craft-update = { workspace = true }
 # Help ▸ Connect to AI apps: writes the AI apps' own MCP settings.
 ai-connect = { path = "../ai-connect" }
+# The AI Agent pane (وكيل): the model loop and keys (crates/agent) and the automation tools it runs.
+pdfcraft-agent = { workspace = true }
+pdfcraft-automation = { workspace = true }
 # Control-channel tokens.
 getrandom = "0.4"
 # Create ▸ Clipboard (images; already in the tree through egui-winit).

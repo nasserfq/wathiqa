@@ -554,3 +554,39 @@ fn edit_notices(edit: &Edit, prev: &pdfcraft_cos::Document, next: &pdfcraft_cos:
     }
     notices
 }
+
+/// Where a document's undo history stood before a series of edits, for
+/// [`Session::squash_undo_since`] (an AI agent's turn becomes one Undo step).
+#[derive(Clone)]
+pub struct UndoMark {
+    id: DocId,
+    /// The working file as it was: the first snapshot pushed after the mark holds exactly it.
+    state: pdfcraft_cos::ReadState,
+}
+
+impl Session {
+    /// Remember the state of document `id`'s undo history, if it can be edited.
+    pub fn undo_mark(&self, id: DocId) -> Option<UndoMark> {
+        let editor = self.get(id)?.editor.as_ref()?;
+        Some(UndoMark { id, state: editor.cos.read_state() })
+    }
+
+    /// Fold every undo step since `mark` into one, which undoes them all at once and is named as
+    /// the last of them. Nothing happens when the document is gone or its history no longer holds
+    /// the marked state (undone, or pushed out by the undo limit).
+    pub fn squash_undo_since(&mut self, mark: &UndoMark) {
+        let Ok(doc) = self.doc_mut(mark.id) else { return };
+        let Some(editor) = doc.editor.as_mut() else { return };
+        let Some(first) = editor.undo.iter().rposition(|s| mark.state.matches(&s.1)) else { return };
+        if first.saturating_add(1) >= editor.undo.len() {
+            return;
+        }
+        let Some((label, ..)) = editor.undo.last().cloned() else { return };
+        editor.undo.truncate(first.saturating_add(1));
+        if let Some(step) = editor.undo.last_mut() {
+            step.0 = label;
+            // The steps changed different things; undoing them together re-reads everything.
+            step.3 = Scope::Full;
+        }
+    }
+}
