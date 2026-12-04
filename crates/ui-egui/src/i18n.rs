@@ -103,6 +103,12 @@ pub fn app_name() -> &'static str {
     if current().code() == MAIN_LANGUAGE { crate::APP_NAME } else { crate::LATIN_NAME }
 }
 
+/// `ar` in the Arabic interface, `en` otherwise: for وثيقة's own wording, which craft-i18n's
+/// catalogs don't have (such as labels that name the PDF version rather than another product).
+pub(crate) fn ar_en(ar: &'static str, en: &'static str) -> &'static str {
+    if current().code() == MAIN_LANGUAGE { ar } else { en }
+}
+
 /// The `language` preference value that follows the system locale.
 pub const AUTO: &str = "auto";
 

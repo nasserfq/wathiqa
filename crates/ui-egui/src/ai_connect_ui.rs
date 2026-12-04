@@ -187,8 +187,8 @@ fn content(ui: &mut egui::Ui, app: &mut PdfCraftApp) {
     ui.add_space(4.0);
     ui.label(
         egui::RichText::new(l(
-            "نصيحة: اذكر wathiqa في طلبك ليستخدم التطبيقُ وثيقة لا Acrobat أو Preview، مثل: «استخدم أدوات wathiqa لفتح الملف…».",
-            "Tip: say wathiqa in your request so the AI app uses Wathiqa, not Acrobat or Preview, e.g. \"Use the wathiqa tools to open the file…\".",
+            "نصيحة: اذكر wathiqa في طلبك ليستخدم التطبيقُ وثيقة لا تطبيق PDF آخر، مثل: «استخدم أدوات wathiqa لفتح الملف…».",
+            "Tip: say wathiqa in your request so the AI app uses Wathiqa, not another PDF app, e.g. \"Use the wathiqa tools to open the file…\".",
         ))
         .small(),
     );
