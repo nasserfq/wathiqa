@@ -1564,3 +1564,44 @@ fn translations_say_the_app_name_but_sources_stay() {
     let want = format!("# PdfCraft catalog\n\tOpen PdfCraft\tافتح {}\n\tSave\tحفظ\n", crate::APP_NAME);
     assert_eq!(super::rebrand(tsv, crate::APP_NAME), want);
 }
+
+/// The Microsoft Store refused وثيقة for content that could make people confuse it with another
+/// product (policy 10.1.1.4). Interface text names PDF versions and features, never another PDF
+/// app: no `tl!`/`ar_en` label, and no string in the AI connection window, mentions Acrobat.
+#[test]
+fn interface_text_never_names_another_pdf_app() {
+    fn walk(dir: &std::path::Path, bad: &mut Vec<String>) {
+        let Ok(entries) = std::fs::read_dir(dir) else { return };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                walk(&path, bad);
+            } else if path.extension().is_some_and(|e| e == "rs") && !path.ends_with("tests.rs") {
+                let text = std::fs::read_to_string(&path).unwrap();
+                // A label's text can start on the line after the macro, so look two lines ahead.
+                let lines: Vec<&str> = text.lines().collect();
+                for (i, line) in lines.iter().enumerate() {
+                    if !(line.contains("tl!(") || line.contains("ar_en(") || line.contains(" l(")) {
+                        continue;
+                    }
+                    // Comments may name it (they record what behaviour was observed); only code counts.
+                    let near = lines.iter().skip(i).take(3).filter(|l| !l.trim_start().starts_with("//")).copied().collect::<Vec<_>>().join(" ");
+                    if near.contains("Acrobat") {
+                        bad.push(format!("{}:{}", path.display(), i + 1));
+                    }
+                }
+            }
+        }
+    }
+    let mut bad = Vec::new();
+    walk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut bad);
+    assert!(bad.is_empty(), "interface text names Acrobat: {bad:?}");
+}
+
+#[test]
+fn ar_en_follows_the_interface_language() {
+    let previous = current();
+    set_current(Lang::EN);
+    assert_eq!(ar_en("عربي", "English"), "English");
+    set_current(previous);
+}

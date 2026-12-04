@@ -802,13 +802,14 @@ fn card_fill_and_sign(ui: &mut egui::Ui, app: &mut PdfCraftApp, t: &Tokens, ctx:
 /// Content for Card 6: JavaScript
 fn card_javascript(ui: &mut egui::Ui, app: &mut PdfCraftApp, t: &Tokens, ctx: &mut PrefSearchContext) {
     let mut on = app.session.javascript();
-    if ctx.checkbox(ui, &mut on, tl!("Enable Acrobat JavaScript"), t).changed() {
+    if ctx.checkbox(ui, &mut on, crate::i18n::ar_en("تفعيل JavaScript في ملفات PDF", "Enable PDF JavaScript"), t).changed() {
         app.session.set_javascript(on);
     }
     ctx.label_secondary(
         ui,
-        tl!(
-            "Scripts run in a sandbox without file or network access. A script that asks to open a web page needs your permission first. With JavaScript off, Acrobat's standard format, validate and calculate functions still work."
+        crate::i18n::ar_en(
+            "تعمل السكربتات في بيئة معزولة دون وصول إلى الملفات أو الشبكة. السكربت الذي يطلب فتح صفحة ويب يحتاج إلى إذنك أولًا. عند إيقاف JavaScript تبقى دوال PDF القياسية للتنسيق والتحقق والحساب تعمل.",
+            "Scripts run in a sandbox without file or network access. A script that asks to open a web page needs your permission first. With JavaScript off, the standard PDF format, validate and calculate functions still work.",
         ),
         t,
     );
